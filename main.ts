@@ -22,6 +22,22 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+export const GAME_TITLE = 'LAST LIGHT';
+
+// Authored preflight: fail early with a plain message if the playable page is absent or empty,
+// before copying anything into the output directory.
+function preflight(): void {
+  const index = join(here, 'game', 'index.html');
+  if (!existsSync(index)) {
+    throw new Error(`${GAME_TITLE}: missing game/index.html beside main.ts`);
+  }
+  if (lstatSync(index).size === 0) {
+    throw new Error(`${GAME_TITLE}: game/index.html is empty`);
+  }
+  console.log(`${GAME_TITLE}: preflight ok (game/index.html present)`);
+}
+preflight();
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
